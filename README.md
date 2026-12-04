@@ -1,41 +1,41 @@
-# Algorytm Genetyczny - Problem Wiertarki
+# Genetic Algorithm - Drilling Optimization Problem
 
-## Opis projektu
+## Project Overview
 
-Projekt przedstawia implementację **algorytmu genetycznego** służącego do optymalizacji kolejności odwiedzania punktów na tablicy. Problem ten można porównać do zagadnienia wiercenia otworów na płytce drukowanej lub klasycznego **Problemu Komiwojażera (TSP - Traveling Salesman Problem)**.
+This project presents an implementation of a **Genetic Algorithm (GA)** used to optimize the order of visiting points on a board. The problem is analogous to finding an efficient drilling sequence on a printed circuit board (PCB) and closely resembles the well-known **Traveling Salesman Problem (TSP)**.
 
-Celem algorytmu jest znalezienie takiej kolejności odwiedzenia wszystkich punktów na planszy, aby:
+The objective is to find the shortest possible route that:
 
-- odwiedzić każdy punkt dokładnie jeden raz,
-- wrócić do punktu początkowego,
-- zminimalizować całkowitą długość przebytej trasy.
+- visits every point exactly once,
+- returns to the starting point,
+- minimizes the total travel distance.
 
-Rozwiązanie wykorzystuje mechanizmy inspirowane procesami ewolucji biologicznej:
+The solution uses evolutionary mechanisms such as:
 
-- selekcję najlepszych osobników,
-- krzyżowanie (crossover),
-- mutację,
-- elitizm.
+- selection,
+- crossover,
+- mutation,
+- elitism.
 
 ---
 
-## Założenia
+## Problem Definition
 
-Plansza posiada rozmiar **20 × 20**, co daje:
+The board has a size of **20 × 20**, resulting in:
 
 ```text
-20 × 20 = 400 punktów
+20 × 20 = 400 points
 ```
 
-Każdy punkt reprezentowany jest przez unikalny numer:
+Each point is represented by a unique integer:
 
 ```python
 0, 1, 2, ..., 399
 ```
 
-Osobnik (chromosom) jest permutacją wszystkich punktów i określa kolejność ich odwiedzania.
+An individual (chromosome) is a permutation of all points and represents the order in which they are visited.
 
-Przykład chromosomu:
+Example chromosome:
 
 ```python
 [15, 7, 123, 256, ..., 32]
@@ -43,7 +43,7 @@ Przykład chromosomu:
 
 ---
 
-## Parametry algorytmu
+## Algorithm Parameters
 
 ```python
 POPULATION_SIZE = 400
@@ -52,18 +52,18 @@ GENES = [i for i in range(BOARD_SIZE[0] * BOARD_SIZE[1])]
 ITERATIONS = 500
 ```
 
-| Parametr | Opis |
-|-----------|------|
-| `POPULATION_SIZE` | Liczba osobników w populacji |
-| `BOARD_SIZE` | Rozmiar planszy |
-| `GENES` | Lista wszystkich punktów |
-| `ITERATIONS` | Liczba generacji algorytmu |
+| Parameter | Description |
+|------------|-------------|
+| `POPULATION_SIZE` | Number of individuals in the population |
+| `BOARD_SIZE` | Size of the board |
+| `GENES` | List of all points on the board |
+| `ITERATIONS` | Number of generations |
 
 ---
 
-## Reprezentacja osobnika
+## Individual Representation
 
-Każdy osobnik przechowuje:
+Each individual contains:
 
 ```python
 class Individual:
@@ -71,55 +71,55 @@ class Individual:
     fitness
 ```
 
-### chromosome
+### Chromosome
 
-Permutacja wszystkich punktów planszy.
+A permutation of all board points.
 
-### fitness
+### Fitness
 
-Wartość określająca jakość rozwiązania.
+Represents the quality of the solution.
 
-Im mniejsza wartość fitness, tym lepsza trasa.
+A lower fitness value indicates a shorter route and therefore a better solution.
 
 ---
 
-## Funkcja fitness
+## Fitness Function
 
-Funkcja fitness oblicza całkowitą długość cyklu przechodzącego przez wszystkie punkty.
+The fitness function calculates the total length of a complete cycle through all points.
 
-Dla każdej pary kolejnych punktów wyznaczana jest odległość euklidesowa:
+For every pair of consecutive points, the Euclidean distance is computed:
 
 ```python
 distance = sqrt(
-    (x1 - x2)^2 +
-    (y1 - y2)^2
+    (x1 - x2) ** 2 +
+    (y1 - y2) ** 2
 )
 ```
 
-Następnie sumowane są wszystkie odległości oraz odległość powrotu do punktu początkowego.
+The algorithm sums all distances, including the return trip to the starting point.
 
-Przykład:
+Example path:
 
 ```text
 A → B → C → D → A
 ```
 
-Wartość fitness:
+Fitness value:
 
 ```text
 AB + BC + CD + DA
 ```
 
-Mniejsza wartość oznacza krótszą trasę.
+The objective is to minimize this value.
 
 ---
 
-## Generowanie populacji początkowej
+## Initial Population
 
-Populacja składa się z:
+The initial population consists of:
 
-- 2 osobników bazowych,
-- 398 losowych permutacji punktów.
+- 2 predefined individuals,
+- 398 randomly generated permutations.
 
 ```python
 population = []
@@ -131,41 +131,43 @@ for _ in range(POPULATION_SIZE - 2):
     population.append(Individual(gnome))
 ```
 
-Losowe populacje zwiększają różnorodność genetyczną i pozwalają na eksplorację większego obszaru przestrzeni rozwiązań.
+Random initialization increases genetic diversity and improves exploration of the search space.
 
 ---
 
-## Krzyżowanie (Crossover)
+## Crossover
 
-Krzyżowanie polega na utworzeniu nowego chromosomu na podstawie dwóch rodziców.
+Crossover combines genetic material from two parents to create an offspring.
 
-### Etapy działania
+### Process
 
-1. Wybranie fragmentu chromosomu pierwszego rodzica.
-2. Skopiowanie go do potomka.
-3. Uzupełnienie pozostałych pozycji genami drugiego rodzica.
-4. Zachowanie poprawnej permutacji bez duplikatów.
+1. Select a segment from the first parent.
+2. Copy the segment into the child chromosome.
+3. Fill remaining positions using genes from the second parent.
+4. Preserve a valid permutation without duplicates.
 
-Przykład:
+Example:
 
 ```text
-Rodzic 1:
-[1,2,3,4,5,6]
+Parent 1:
+[1, 2, 3, 4, 5, 6]
 
-Rodzic 2:
-[4,6,2,1,5,3]
+Parent 2:
+[4, 6, 2, 1, 5, 3]
 
-Potomek:
-[4,2,3,1,5,6]
+Offspring:
+[4, 2, 3, 1, 5, 6]
 ```
+
+This operator allows beneficial traits from both parents to be inherited.
 
 ---
 
-## Mutacja
+## Mutation
 
-Mutacja zwiększa różnorodność populacji i pomaga uniknąć przedwczesnej zbieżności do lokalnego optimum.
+Mutation introduces randomness into the population and helps prevent premature convergence.
 
-W implementacji wykonywana jest zamiana dwóch losowo wybranych genów:
+The implemented mutation swaps two randomly selected genes:
 
 ```python
 gene1 = random.choice(range(len(GENES)))
@@ -175,21 +177,23 @@ new_chromosome[gene1], new_chromosome[gene2] = \
     new_chromosome[gene2], new_chromosome[gene1]
 ```
 
-Przykład:
+Example:
 
 ```text
-Przed:
-[1,2,3,4,5]
+Before:
+[1, 2, 3, 4, 5]
 
-Po:
-[1,5,3,4,2]
+After:
+[1, 5, 3, 4, 2]
 ```
+
+Mutation improves exploration and helps escape local optima.
 
 ---
 
-## Selekcja i elitizm
+## Selection and Elitism
 
-W każdej generacji populacja jest sortowana według wartości funkcji fitness:
+At the beginning of each generation, individuals are sorted according to their fitness:
 
 ```python
 population = sorted(
@@ -198,100 +202,102 @@ population = sorted(
 )
 ```
 
-Najlepsze 50% osobników przechodzi bezpośrednio do kolejnej generacji:
+The best 50% of individuals are copied directly into the next generation:
 
 ```python
 s = int((50 * POPULATION_SIZE) / 100)
 new_generation.extend(population[:s])
 ```
 
-Takie podejście nosi nazwę **elitizmu**.
+This strategy is known as **elitism**.
 
-Korzyści:
+Benefits:
 
-- zachowanie najlepszych rozwiązań,
-- szybsza konwergencja,
-- ograniczenie utraty korzystnych cech genetycznych.
-
----
-
-## Tworzenie kolejnych generacji
-
-Dla każdej iteracji wykonywane są następujące operacje:
-
-1. Sortowanie populacji.
-2. Zachowanie najlepszych osobników.
-3. Wybór rodziców spośród najlepszych rozwiązań.
-4. Krzyżowanie rodziców.
-5. Mutacja części potomstwa.
-6. Utworzenie nowej populacji.
-
-Schemat działania:
-
-```text
-Populacja początkowa
-        │
-        ▼
-   Ocena fitness
-        │
-        ▼
-     Selekcja
-        │
-        ▼
-   Krzyżowanie
-        │
-        ▼
-     Mutacja
-        │
-        ▼
- Nowa generacja
-        │
-        ▼
- Powtórz proces
-```
+- preserves high-quality solutions,
+- accelerates convergence,
+- prevents the loss of valuable genetic material.
 
 ---
 
-## Złożoność obliczeniowa
+## Generation Cycle
 
-Dla przyjętych parametrów:
+Each iteration performs the following steps:
+
+1. Evaluate fitness.
+2. Sort the population.
+3. Preserve elite individuals.
+4. Select parents from the best individuals.
+5. Generate offspring using crossover.
+6. Apply mutation.
+7. Build a new generation.
+
+Process diagram:
 
 ```text
-Liczba punktów:      400
-Liczba osobników:    400
-Liczba generacji:    500
+Initial Population
+        │
+        ▼
+ Fitness Evaluation
+        │
+        ▼
+     Selection
+        │
+        ▼
+     Crossover
+        │
+        ▼
+      Mutation
+        │
+        ▼
+ New Generation
+        │
+        ▼
+    Repeat
 ```
 
-Liczba ocen funkcji fitness:
+---
+
+## Computational Complexity
+
+Given the current configuration:
 
 ```text
-400 × 500 = 200 000
+Points:      400
+Population:  400
+Generations: 500
 ```
 
-Każda ocena wymaga przejścia przez wszystkie punkty:
+Number of fitness evaluations:
+
+```text
+400 × 500 = 200,000
+```
+
+Each evaluation processes all points:
 
 ```text
 O(400)
 ```
 
-Całkowita złożoność czasowa:
+Overall time complexity:
 
 ```text
 O(population × generations × genes)
 ```
 
-czyli:
+Which corresponds approximately to:
 
 ```text
 O(400 × 500 × 400)
-≈ 80 000 000 operacji
+
+≈ 80,000,000 operations
 ```
 
 ---
 
-## Wizualizacja wyników
+## Visualization
 
-Po zakończeniu działania algorytmu generowany jest wykres przedstawiający najlepszą znalezioną trasę.
+After the algorithm finishes, the best route found is visualized using Matplotlib.
 
 ```python
 plt.plot(
@@ -303,43 +309,45 @@ plt.plot(
 plt.show()
 ```
 
-Na wykresie:
+The generated chart shows:
 
-- niebieskie punkty oznaczają odwiedzane pola,
-- linie wskazują kolejność przejść,
-- ostatni punkt jest połączony z pierwszym, tworząc zamknięty cykl.
+- blue dots representing board positions,
+- dashed lines indicating traversal order,
+- a closed cycle connecting the last point back to the first.
 
 ---
 
-## Uruchomienie projektu
-
-### Wymagania
+## Requirements
 
 - Python 3.9+
-- matplotlib
+- Matplotlib
 
-Instalacja zależności:
+Install dependencies:
 
 ```bash
 pip install matplotlib
 ```
 
-### Uruchomienie
+---
+
+## Running the Project
+
+Execute:
 
 ```bash
 python main.py
 ```
 
-Po uruchomieniu program wyświetli:
+The program will output:
 
-- najlepszy chromosom dla każdej generacji,
-- aktualną wartość fitness,
-- czas wykonania algorytmu,
-- końcową wizualizację znalezionej ścieżki.
+- the best chromosome in each generation,
+- the corresponding fitness value,
+- total execution time,
+- a visualization of the final optimized path.
 
 ---
 
-## Przykładowy wynik
+## Example Output
 
 ```text
 Generation: 493
@@ -352,29 +360,29 @@ Generation: 495
 Fitness: 1149.35
 ```
 
-Ostatecznie algorytm znajduje trasę znacznie krótszą niż losowa kolejność odwiedzania punktów.
+Over time, the algorithm discovers significantly shorter routes compared to a randomly generated solution.
 
 ---
 
-## Możliwe usprawnienia
+## Possible Improvements
 
-Projekt można rozbudować o:
+The project can be extended with:
 
 - Tournament Selection,
 - Roulette Wheel Selection,
-- adaptacyjny współczynnik mutacji,
-- Operator Order Crossover (OX),
+- adaptive mutation rates,
+- Order Crossover (OX),
 - Partially Mapped Crossover (PMX),
 - Cycle Crossover (CX),
-- równoległe wyznaczanie fitness,
-- wcześniejsze zatrzymywanie algorytmu przy stagnacji,
-- analizę zmian fitness w kolejnych generacjach,
-- wizualizację procesu ewolucji.
+- parallel fitness evaluation,
+- stagnation-based stopping criteria,
+- fitness convergence charts,
+- real-time evolution visualization.
 
 ---
 
-## Podsumowanie
+## Conclusion
 
-Projekt demonstruje praktyczne zastosowanie algorytmu genetycznego do rozwiązania problemu optymalizacji ścieżki odwiedzającej wszystkie punkty na planszy. Dzięki wykorzystaniu selekcji, elitizmu, krzyżowania i mutacji możliwe jest stopniowe odnajdywanie coraz lepszych rozwiązań bez konieczności przeszukiwania całej przestrzeni możliwych permutacji.
+This project demonstrates how a Genetic Algorithm can be applied to solve a route optimization problem involving a large search space. By combining selection, elitism, crossover, and mutation, the algorithm gradually evolves better solutions without exhaustively evaluating all possible permutations.
 
-Rozwiązanie stanowi przykład wykorzystania technik sztucznej inteligencji i optymalizacji heurystycznej do problemów o bardzo dużej przestrzeni poszukiwań.
+The implementation serves as a practical example of evolutionary computing and heuristic optimization applied to drilling path planning and Traveling Salesman Problem–like scenarios.
